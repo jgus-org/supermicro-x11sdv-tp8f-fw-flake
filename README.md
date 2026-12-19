@@ -6,7 +6,7 @@ A Nix flake that provides the toolbox for flashing the BIOS and BMC/IPMI firmwar
 
 - **`devShells.<system>.default`** — the flashing shell: `sum`, `smc-load-ipmi`, the three `smc-license-*` helpers, `ipmitool`, `pciutils`, `dmidecode`. Its hook exports `SMC_FW`, `SMC_BIOS` and `SMC_BMC` and prints the working order.
 - **`packages.<system>.sum`** — Supermicro Update Manager, the in-band flasher for **both** BIOS (`UpdateBios`) and BMC (`UpdateBmc`). `packages.<system>.default` is the same package.
-- **`packages.<system>.firmware`** — the X11SDV-TP8F software package with its nested archives unpacked, so the flashable images sit at `$out/bios/BIOS_X11SDV-0986_20240903_2.2_STDsp.bin` and `$out/bmc/BMC_X11AST2500-4101MS_20230802_01.74.13_STDsp.bin`, with the vendor readme at `$out/`.
+- **`packages.<system>.firmware`** — the X11SDV-TP8F software package with its nested archives unpacked and the flashable images under `$out/bios` and `$out/bmc`.
 - **`packages.<system>.product-key-tool`** — the standalone `supermicro-product-key` encoder/decoder, usable on its own.
 
 `formatter` and `checks.formatting` are maintenance outputs.
@@ -27,17 +27,11 @@ The SUM and firmware sources are fetched by their pinned versioned URLs, so foll
 
 `<system>` covers `x86_64-linux` and `aarch64-linux`. `sum` and `firmware` are **x86_64-linux only**: SUM is a prebuilt x86_64 Linux binary from the vendor and the images are for one x86_64 board. There is nothing here to build for macOS. `product-key-tool` is a portable Go binary and runs anywhere nixpkgs builds Go packages.
 
-## Firmware versions
+## Firmware bundle
 
-| Component | Version               | Image                                               |
-| --------- | --------------------- | --------------------------------------------------- |
-| BIOS      | 2.2 (2024-09-03)      | `BIOS_X11SDV-0986_20240903_2.2_STDsp.bin`           |
-| BMC/IPMI  | 01.74.13 (2023-08-02) | `BMC_X11AST2500-4101MS_20230802_01.74.13_STDsp.bin` |
-| SUM       | 2.15.0 (2025-11-04)   | the vendor's Linux x86_64 tarball                   |
+The pinned versions and image names live in `pin.nix` and `flake.nix`. Resolve exported images through `$SMC_BIOS` and `$SMC_BMC` rather than hard-coding file names.
 
-TP8F firmware is shared across the 4C/8C/12C/16C variants of the board. The NICs (X552 10G, i350 1GbE, X557 PHY) carry their firmware inside the BIOS update — there is no separate NIC flash step. Newer releases appear on the board's [download-center page](https://www.supermicro.com/en/support/resources/downloadcenter/firmware/MBD-X11SDV-4C-TP8F/BIOS).
-
-The exported image paths are named for the pinned bundle, so they change whenever the pinned versions do; resolve them through `$SMC_BIOS` and `$SMC_BMC` rather than hard-coding the file names.
+TP8F firmware is shared across the 4C/8C/12C/16C variants of the board. The NICs carry their firmware inside the BIOS update; there is no separate NIC flash step.
 
 ## Runtime requirements
 
